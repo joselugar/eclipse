@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eclipse">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0d0b0a">
+<title>Eclipse 12 ago · Dwarf 3</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Eclipse%2012%20ago%22%2C%22short_name%22%3A%22Eclipse%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0b0a%22%2C%22theme_color%22%3A%22%230d0b0a%22%7D">
+<style>
+:root{
+  --bg:#0d0b0a; --card:#1a1614; --line:#2e2722;
+  --tx:#f2e9e0; --dim:#a2938a;
+  --amb:#ffb03a; --red:#ff5d47; --grn:#5fd67a; --blu:#6fb8ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--tx);
+  font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  padding:0 0 calc(env(safe-area-inset-bottom) + 40px);
+  -webkit-user-select:none;user-select:none;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+
+/* ---------- barra fija ---------- */
+.bar{
+  position:sticky;top:0;z-index:10;
+  background:rgba(13,11,10,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top) + 9px) 14px 9px;
+}
+.bar .in{max-width:640px;margin:0 auto;display:flex;align-items:baseline;gap:10px}
+.bar .t{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.bar .c{font-size:13px;font-weight:600;color:var(--amb);flex:1;text-align:right;line-height:1.25}
+.bar.peak{background:rgba(58,30,8,.96);border-bottom-color:#7a5520}
+.bar.peak .c{color:#ffd07a}
+
+header{padding:16px 0 8px}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--amb)}
+.sub{color:var(--dim);font-size:13px;margin-top:3px}
+
+.warn{background:#3a1310;border:1px solid #7a2a20;border-radius:14px;padding:14px 16px;margin:12px 0}
+.warn b{color:var(--red);display:block;font-size:15px}
+.warn p{margin:6px 0 0;font-size:14px;color:#ffd5cf}
+
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.key div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:center}
+.key .t{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.key .l{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.key .hi{border-color:#5a4318;background:#241a0c}
+.key .hi .t{color:var(--amb)}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+details[open]{border-color:#3b332c}
+summary{list-style:none;cursor:pointer;padding:15px 16px;font-weight:600;font-size:16px;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";margin-left:auto;color:var(--dim);font-size:22px;transform:rotate(90deg);transition:.2s}
+details[open] summary::after{transform:rotate(-90deg)}
+.ic{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:#2a2320}
+.body{padding:0 16px 16px}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);transition:.15s}
+.tl li:first-child{border-top:none}
+.tl .h{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;min-width:56px;color:var(--blu)}
+.tl .d{font-size:15px;flex:1}
+.tl .d em{font-style:normal;color:var(--dim);font-size:13px;display:block;margin-top:2px}
+.tl li.big{background:#241a0c;margin:0 -16px;padding:13px 16px;border-radius:10px;border-top-color:transparent}
+.tl li.big .h{color:var(--amb);font-size:16px}
+.tl li.big .d{font-weight:600}
+.tl li.live{box-shadow:inset 3px 0 0 var(--grn);background:#14201a;margin:0 -16px;padding-left:19px;padding-right:16px;border-top-color:transparent}
+.tl li.live .h{color:var(--grn)}
+.tl li.past{opacity:.34}
+.tl li.done .d{text-decoration:line-through;color:var(--dim)}
+.tl li.done{opacity:.4}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;border-top:none}
+td:first-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;color:var(--blu)}
+tr.mx td{color:var(--amb)}
+tr.now td{background:#14201a;box-shadow:inset 3px 0 0 var(--grn)}
+tr.now td:first-child{color:var(--grn)}
+
+.btn{display:inline-block;background:#2f2a24;border:1px solid #453d34;border-radius:6px;padding:1px 7px;font-size:13.5px;font-weight:600;color:var(--amb);white-space:nowrap}
+.note{font-size:13.5px;color:var(--dim);margin-top:8px}
+.note b{color:var(--tx)}
+
+.chk{list-style:none;margin:0;padding:0}
+.chk li{border-top:1px solid var(--line)}
+.chk li:first-child{border-top:none}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;font-size:15px;cursor:pointer}
+.chk input{appearance:none;width:23px;height:23px;flex:0 0 23px;margin:0;border:2px solid #4a423a;border-radius:7px;position:relative;transition:.15s}
+.chk input:checked{background:var(--grn);border-color:var(--grn)}
+.chk input:checked::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;border:solid #0d0b0a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.chk input:checked+span{color:var(--dim);text-decoration:line-through}
+
+.fix{font-size:15px}
+.fix p{margin:0 0 4px}
+.fix .q{color:var(--amb);font-weight:600;margin-top:14px}
+.fix .q:first-child{margin-top:0}
+
+.off{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);
+     background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:12px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:#5a4f47;flex:0 0 8px}
+.dot.ok{background:var(--grn)}
+
+footer{color:#6b5f57;font-size:12px;text-align:center;padding:24px 0 10px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="t" id="now">--:--:--</div>
+    <div class="c" id="cd">Reloj</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header>
+  <h1>Eclipse parcial <span>94,4 %</span></h1>
+  <div class="sub">Miércoles 12 agosto 2026 · Aljarafe, Sevilla · DWARF 3</div>
+</header>
+
+<div class="warn">
+  <b>⛔ EL FILTRO SOLAR NO SE QUITA NUNCA</b>
+  <p>Es parcial de principio a fin. No hay ni un segundo seguro. Ni al final, aunque el Sol esté rojo y bajo.</p>
+</div>
+
+<div class="key">
+  <div><div class="t">20:18</div><div class="l">Empiezas a grabar</div></div>
+  <div class="hi"><div class="t">20:37</div><div class="l">Máximo 94,4 %</div></div>
+  <div><div class="t">21:20</div><div class="l">Ocaso · 10 %</div></div>
+</div>
+
+<!-- ================= CRONOGRAMA ================= -->
+<details open>
+  <summary><span class="ic">⏱</span>Cronograma · llegada 20:00</summary>
+  <div class="body">
+    <p style="margin:0 0 12px;font-size:14px;color:var(--dim)">
+      Al llegar el Sol ya está <b style="color:var(--tx)">mordido al 21 %</b>. Tienes <b style="color:var(--tx)">37 min hasta el máximo</b>: margen de sobra. <span style="color:var(--grn)">Toca cada paso para tacharlo.</span>
+    </p>
+    <ul class="tl" id="tl">
+      <li data-a="20:00" data-b="20:03"><div class="h">20:00</div><div class="d">Trípode en la parte alta del lado oeste. Nivelar<em>Tubo apuntando al Sol, azimut 278°</em></div></li>
+      <li data-a="20:03" data-b="20:05"><div class="h">20:03</div><div class="d"><b>Filtro puesto ANTES de encender.</b> Encender → <span class="btn">Connect</span> → <span class="btn">Live</span></div></li>
+      <li data-a="20:05" data-b="20:07"><div class="h">20:05</div><div class="d"><span class="btn">Solar System</span> → <span class="btn">Sun</span> → <span class="btn">Done Already</span></div></li>
+      <li data-a="20:07" data-b="20:09"><div class="h">20:07</div><div class="d">Joystick: Sol en el recuadro tele. Verificar <span class="btn">T</span> como vista principal<em>Si no lo encuentras: gira hasta que la sombra del tubo sea la más corta</em></div></li>
+      <li data-a="20:09" data-b="20:11"><div class="h">20:09</div><div class="d"><span class="btn">Track</span> — el tubo se retrae y la imagen se pausa. Es normal, no toques</div></li>
+      <li data-a="20:11" data-b="20:14"><div class="h">20:11</div><div class="d">Zoom 1x/2x · formato JPG · balance de blancos fijo<em>Abre el panel de parámetros, APUNTA el obturador y la ganancia del automático y fíjalos a mano</em></div></li>
+      <li data-a="20:14" data-b="20:16"><div class="h">20:14</div><div class="d"><span class="btn">Time lapse</span>: intervalo <b>5 s</b>, duración <b>65 min</b><em>Arriba te dice la duración del vídeo final: busca ~25 s</em></div></li>
+      <li data-a="20:16" data-b="20:18"><div class="h">20:16</div><div class="d">Salir de seguimiento, <b>recentrar</b> y volver a pulsar <span class="btn">Track</span></div></li>
+      <li class="big" data-a="20:18" data-b="20:25"><div class="h">20:18</div><div class="d">▶︎ PULSAR <span class="btn">Shoot</span> · Sol al 56 %<em>A partir de aquí solo se toca la exposición</em></div></li>
+      <li data-a="20:25" data-b="20:30"><div class="h">20:25</div><div class="d">72 % oculto. La luz ya está claramente rara</div></li>
+      <li data-a="20:30" data-b="20:37"><div class="h">20:30</div><div class="d">⚙︎ <b>Ajuste 1 de exposición</b> · 83 % oculto</div></li>
+      <li class="big" data-a="20:37" data-b="20:42"><div class="h">20:37</div><div class="d">★ MÁXIMO · 94,4 %<em>Deja el móvil. Mira las sombras, el cielo, el horizonte. Busca Venus</em></div></li>
+      <li data-a="20:50" data-b="21:05"><div class="h">20:50</div><div class="d">⚙︎ <b>Ajuste 2</b> · ganancia ~30</div></li>
+      <li data-a="21:05" data-b="21:20"><div class="h">21:05</div><div class="d">⚙︎ <b>Ajuste 3</b> · ganancia 60–90</div></li>
+      <li data-a="21:20" data-b="21:25"><div class="h">21:20</div><div class="d">Ocaso con el Sol aún mordido. <b>Parar la captura</b></div></li>
+      <li data-a="21:25" data-b="21:45"><div class="h">21:25</div><div class="d">Esperar a que el fichero aparezca en <span class="btn">Album</span>. <b>No apagar antes</b></div></li>
+    </ul>
+  </div>
+</details>
+
+<!-- ================= PLAN EXPRÉS ================= -->
+<details>
+  <summary><span class="ic">🏃</span>Si llegas tarde · 6 minutos</summary>
+  <div class="body">
+    <p style="margin:0 0 10px;font-size:14px;color:var(--dim)">Orden mínimo imprescindible. Salta lo demás.</p>
+    <table>
+      <tr><td>1</td><td>Filtro puesto → encender → <span class="btn">Connect</span> → <span class="btn">Live</span></td></tr>
+      <tr><td>2</td><td><span class="btn">Solar System</span> → <span class="btn">Sun</span> → <span class="btn">Done Already</span></td></tr>
+      <tr><td>3</td><td>Joystick para centrar · comprobar <span class="btn">T</span></td></tr>
+      <tr><td>4</td><td><span class="btn">Track</span></td></tr>
+      <tr><td>5</td><td><span class="btn">Time lapse</span> intervalo <b>5 s</b>, duración <b>∞</b></td></tr>
+      <tr><td>6</td><td><span class="btn">Shoot</span></td></tr>
+    </table>
+    <p class="note">Los parámetros los ajustas <b>después</b>, con la captura rodando. Lo importante es estar grabando antes de las 20:35.</p>
+  </div>
+</details>
+
+<!-- ================= EXPOSICIÓN ================= -->
+<details>
+  <summary><span class="ic">☀︎</span>Exposición · lo crítico</summary>
+  <div class="body">
+    <p style="margin:0 0 10px;font-size:14.5px;color:var(--dim)">
+      El Sol pierde el 99 % de su brillo entre las 20:18 y las 21:15. El «auto» se queda fijo al pulsar Shoot: <b style="color:var(--tx)">tienes que subirlo tú</b>.
+    </p>
+    <table id="expo">
+      <tr><th>Hora</th><th>Alt.</th><th>Qué hacer</th></tr>
+      <tr data-a="20:18" data-b="20:30"><td>20:18</td><td>11°</td><td>Valor de partida · ganancia <b>0</b></td></tr>
+      <tr data-a="20:30" data-b="20:50"><td>20:30</td><td>9°</td><td>Obturador un paso más largo</td></tr>
+      <tr data-a="20:50" data-b="21:05"><td>20:50</td><td>5°</td><td>Otro paso + ganancia <b>~30</b></td></tr>
+      <tr data-a="21:05" data-b="21:25"><td>21:05</td><td>2°</td><td>1/60–1/15 s + ganancia <b>60–90</b></td></tr>
+    </table>
+    <p class="note"><b>Regla:</b> mira la pantalla cada 5 min. ¿Se apaga? Sube un escalón. ¿Se quema el borde? Baja uno.</p>
+    <p class="note">No pares la captura, no reenfoques, no salgas de Track.</p>
+  </div>
+</details>
+
+<!-- ================= DÓNDE MIRAR ================= -->
+<details>
+  <summary><span class="ic">🧭</span>Dónde mirar</summary>
+  <div class="body">
+    <table id="pos">
+      <tr><th>Hora</th><th>Altura</th><th>Azimut</th><th>Oculto</th></tr>
+      <tr data-a="19:50" data-b="20:09"><td>20:00</td><td>14,6°</td><td>278°</td><td>21 %</td></tr>
+      <tr data-a="20:09" data-b="20:24"><td>20:18</td><td>11,1°</td><td>280°</td><td>56 %</td></tr>
+      <tr data-a="20:24" data-b="20:34"><td>20:30</td><td>8,8°</td><td>282°</td><td>83 %</td></tr>
+      <tr class="mx" data-a="20:34" data-b="20:46"><td>20:37</td><td>7,4°</td><td>283°</td><td>94,4 %</td></tr>
+      <tr data-a="20:46" data-b="21:05"><td>20:55</td><td>3,9°</td><td>286°</td><td>61 %</td></tr>
+      <tr data-a="21:05" data-b="21:18"><td>21:15</td><td>0,1°</td><td>289°</td><td>18 %</td></tr>
+      <tr data-a="21:18" data-b="21:30"><td>21:20</td><td>ocaso</td><td>289°</td><td>10 %</td></tr>
+    </table>
+    <p class="note">Horizonte limpio de <b>278° a 290°</b>. Con la brújula del iPhone: el Sol se pone por el <b>289°</b>.</p>
+    <p class="note">Zaudín: parte alta del lado oeste, no junto a la laguna. Ahí ves el máximo seguro y hasta las 21:00–21:10.</p>
+  </div>
+</details>
+
+<!-- ================= FOTOS CON EL MÓVIL ================= -->
+<details>
+  <summary><span class="ic">📱</span>Fotos con el móvil</summary>
+  <div class="body">
+    <p style="margin:0 0 12px;font-size:14px;color:var(--dim)">
+      <b style="color:var(--red)">Hazlo entre 20:05 y 20:45.</b> Después la luz se desploma y las proyecciones ya no salen.
+    </p>
+
+    <p class="q" style="color:var(--amb);font-weight:600;margin:0 0 4px">Regla de oro del Sol bajo</p>
+    <p style="font-size:14.5px;margin:0 0 14px">El Sol está a 8–11°, casi horizontal. Proyecta sobre una superficie <b>VERTICAL</b> (cartulina, pared, lateral del coche, camiseta blanca), no sobre el suelo: ahí los crecientes salen estirados ×5.</p>
+
+    <table>
+      <tr><th>Idea</th><th>Cómo</th></tr>
+      <tr><td>Cartulina<br>agujereada</td><td>Un agujero de 2–3 mm con un boli. Cartulina a 1 m de la pantalla → creciente de 9 mm</td></tr>
+      <tr><td>Escurridor<br>de pasta</td><td>Decenas de crecientes de golpe. El mejor efecto de todos</td></tr>
+      <tr><td>Letras</td><td>Perfora «ECLIPSE 2026» a punzón. Cada agujero = un Sol mordido</td></tr>
+      <tr><td>Dedos<br>cruzados</td><td>Cruza las manos en rejilla. Los rombos hacen de estenopos</td></tr>
+      <tr><td>Árboles</td><td>Pon la cartulina vertical bajo un olivo. Miles de estenopos naturales</td></tr>
+      <tr><td>Sombrero<br>de paja</td><td>Al trasluz proyecta una constelación de crecientes</td></tr>
+    </table>
+
+    <p class="note" style="margin-top:14px"><b>Sombras larguísimas:</b> a las 20:18 tu sombra mide <b>5 veces</b> tu altura; a las 20:37, <b>8 veces</b>. Autorretrato tumbado en el suelo.</p>
+
+    <p class="note"><b>Demo de física:</b> con el Sol convertido en filo, las sombras se afilan solo en una dirección. Acerca un peine o un lápiz a la cartulina y gíralo: en un ángulo el borde es nítido, a 90° es borroso.</p>
+
+    <p class="note"><b>Venus:</b> a las 20:37 está a <b>29° de altura, azimut 240° (suroeste)</b>, bien a la izquierda del Sol y alto. Nada de mirar cerca del Sol.</p>
+
+    <p class="note"><b>Timelapse de ambiente:</b> pon el móvil en modo Time-lapse sobre algo estable apuntando al paisaje y déjalo. Registra el desplome de luz, que es lo que de verdad impresiona.</p>
+
+    <p class="note"><b>Comparativa para clase:</b> misma foto exacta a las 20:05 y a las 20:37, sin tocar ajustes. El cambio de color y de dureza de sombras es brutal.</p>
+
+    <p class="note"><b>21:15–21:20:</b> el Sol se pone mordido y ya es un disco rojo apagado. Encuádralo <b>mirando la pantalla</b>, con el zoom 3x/5x. Es la foto del día.</p>
+  </div>
+</details>
+
+<!-- ================= SI ALGO FALLA ================= -->
+<details>
+  <summary><span class="ic">🛠</span>Si algo falla</summary>
+  <div class="body fix">
+    <p class="q">No encuentro el Sol</p>
+    <p>Orienta el tubo hasta que su sombra en el suelo sea la más corta posible. Luego joystick.</p>
+    <p class="q">Se ha perdido el seguimiento</p>
+    <p>Parar captura → recentrar → <span class="btn">Track</span> → <b>captura nueva</b>. Dos ficheros se empalman después. Mejor eso que perder el resto.</p>
+    <p class="q">La imagen sale borrosa</p>
+    <p>Salir de seguimiento y volver a <span class="btn">Track</span>: el enfoque se rehace ahí. El doble toque no enfoca en modo astro.</p>
+    <p class="q">El Sol se ve muy oscuro</p>
+    <p>Es la extinción atmosférica, no un fallo. Sube el escalón de exposición.</p>
+    <p class="q">Voy tarde y son las 20:30</p>
+    <p>Plan exprés y a grabar. Un timelapse desde el 85 % sigue siendo estupendo.</p>
+    <p class="q">El móvil se ha desconectado</p>
+    <p>La captura sigue. Reconecta con calma, no reinicies el telescopio.</p>
+  </div>
+</details>
+
+<!-- ================= MOCHILA ================= -->
+<details>
+  <summary><span class="ic">🎒</span>Antes de salir</summary>
+  <div class="body">
+    <ul class="chk">
+      <li><label><input type="checkbox" data-k="c1"><span>DWARF 3 cargado al 100 %</span></label></li>
+      <li><label><input type="checkbox" data-k="c2"><span>Filtro solar magnético</span></label></li>
+      <li><label><input type="checkbox" data-k="c3"><span>Trípode</span></label></li>
+      <li><label><input type="checkbox" data-k="c4"><span>Powerbank + cable USB-C largo</span></label></li>
+      <li><label><input type="checkbox" data-k="c5"><span>Gafas de eclipse ISO 12312-2</span></label></li>
+      <li><label><input type="checkbox" data-k="c6"><span>Almacenamiento del Dwarf vaciado</span></label></li>
+      <li><label><input type="checkbox" data-k="c7"><span>Móvil al 100 % · autobloqueo desactivado</span></label></li>
+      <li><label><input type="checkbox" data-k="c8"><span>Agua y gorra</span></label></li>
+      <li><label><input type="checkbox" data-k="c9"><span>Salir de casa a las 19:45</span></label></li>
+    </ul>
+  </div>
+</details>
+
+<div class="off"><span class="dot" id="dot"></span><span id="offtx">Comprobando copia sin conexión…</span></div>
+
+<footer>
+  Cálculos con efemérides JPL DE421 · 37,367 N / 6,056 O<br>
+  Procedimiento según manual oficial DWARF 3 y guía de eclipse DWARFLAB
+</footer>
+
+</div>
+
+<script>
+var MAX = 20*60+37, OCASO = 21*60+20;
+function pad(n){return (n<10?'0':'')+n}
+function mins(s){var p=s.split(':');return (+p[0])*60 + (+p[1])}
+
+function tick(){
+  var d = new Date(), cur = d.getHours()*60 + d.getMinutes();
+  document.getElementById('now').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+
+  var hoy = (d.getFullYear()===2026 && d.getMonth()===7 && d.getDate()===12);
+  var diff = MAX - cur, cd = document.getElementById('cd'), bar = document.getElementById('bar');
+  bar.className = 'bar';
+  if(!hoy){ cd.textContent = 'Eclipse: miércoles 12, máximo 20:37'; }
+  else if(diff > 60){ cd.textContent = 'Faltan ' + Math.floor(diff/60) + ' h ' + (diff%60) + ' min para el máximo'; }
+  else if(diff > 0){ cd.textContent = 'Faltan ' + diff + ' min para el máximo'; }
+  else if(diff > -6){ cd.textContent = '★ MÁXIMO AHORA — mira'; bar.className = 'bar peak'; }
+  else if(cur < OCASO){ cd.textContent = (OCASO-cur) + ' min hasta el ocaso'; }
+  else { cd.textContent = 'Sol bajo el horizonte · para y espera al álbum'; }
+
+  mark('#tl li', cur, hoy, true);
+  mark('#expo tr', cur, hoy, false);
+  mark('#pos tr', cur, hoy, false);
+}
+
+function mark(sel, cur, hoy, fade){
+  var els = document.querySelectorAll(sel);
+  for(var i=0;i<els.length;i++){
+    var e = els[i], a = e.getAttribute('data-a');
+    e.classList.remove('live','now','past');
+    if(!a || !hoy) continue;
+    var ini = mins(a), fin = mins(e.getAttribute('data-b'));
+    if(cur >= ini && cur < fin) e.classList.add(fade ? 'live' : 'now');
+    else if(fade && cur >= fin) e.classList.add('past');
+  }
+}
+
+/* --- tachar pasos al tocarlos --- */
+var lis = document.querySelectorAll('#tl li');
+for(var i=0;i<lis.length;i++){
+  (function(li,idx){
+    li.addEventListener('click', function(){
+      li.classList.toggle('done');
+      save('paso'+idx, li.classList.contains('done') ? '1' : '');
+    });
+    if(load('paso'+idx)) li.classList.add('done');
+  })(lis[i], i);
+}
+
+/* --- checklist persistente --- */
+var cbs = document.querySelectorAll('.chk input');
+for(var j=0;j<cbs.length;j++){
+  (function(cb){
+    var k = cb.getAttribute('data-k');
+    if(load(k)) cb.checked = true;
+    cb.addEventListener('change', function(){ save(k, cb.checked ? '1' : ''); });
+  })(cbs[j]);
+}
+function save(k,v){ try{ v ? localStorage.setItem(k,v) : localStorage.removeItem(k); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+/* --- offline --- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(function(){
+    document.getElementById('dot').className = 'dot ok';
+    document.getElementById('offtx').textContent = 'Guardada sin conexión. Funciona aunque te quedes sin cobertura.';
+  }).catch(function(){
+    document.getElementById('offtx').textContent = 'Sin copia offline (hace falta servirla por HTTPS).';
+  });
+} else {
+  document.getElementById('offtx').textContent = 'Sin copia offline en este navegador.';
+}
+
+tick();
+setInterval(tick, 1000);
+document.addEventListener('visibilitychange', tick);
+window.addEventListener('pageshow', tick);
+window.addEventListener('focus', tick);
+</script>
+</body>
+</html>
